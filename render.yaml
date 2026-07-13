@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: virtual-science-classroom
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: "rm -f package-lock.json && npm config set registry https://registry.npmjs.org/ && npm install --omit=dev"
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeployTrigger: commit

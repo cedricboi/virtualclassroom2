@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Virtual Science Classroom · 2D Mode</title>
+  <link rel="stylesheet" href="lite.css" />
+</head>
+<body>
+  <section id="liteJoin" class="join-shell">
+    <div class="join-card">
+      <div class="join-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><b></b></span><div class="eyebrow">LOW-SPEC 2D MODE</div></div>
+      <h1>Virtual Science Classroom</h1>
+      <p>Join the same live lesson with no 3D rendering. Slides, participation, polls, group work and science stations remain available.</p>
+      <label>Display name<input id="liteName" maxlength="24" placeholder="e.g. Cedric" /></label>
+      <label>Classroom code<input id="liteRoom" maxlength="16" value="SCIENCE" /></label>
+      <fieldset>
+        <legend>Join as</legend>
+        <label><input type="radio" name="liteRole" value="student" checked /> Student</label>
+        <label><input type="radio" name="liteRole" value="teacher" /> Teacher</label>
+      </fieldset>
+      <button id="liteJoinButton" class="primary">Enter 2D classroom</button>
+      <a href="/">Return to 3D classroom</a>
+      <p id="liteJoinStatus" class="status"></p>
+    </div>
+  </section>
+
+  <div id="liteApp" hidden>
+    <header class="app-header">
+      <div><strong>Virtual Science Classroom</strong><span id="liteRoomLabel"></span><span id="liteRoleLabel"></span></div>
+      <div><span id="liteConnection">Connecting…</span><a href="/">3D mode</a></div>
+    </header>
+
+    <main class="lite-grid">
+      <section class="card lesson-card">
+        <div class="card-heading"><span>SHARED LESSON BOARD</span><span id="liteSlideCounter">1 / 6</span></div>
+        <article id="liteBoard"></article>
+        <div id="liteTeacherSlides" class="button-row" hidden>
+          <button id="litePrev">◀ Previous</button><button id="liteNext">Next ▶</button>
+        </div>
+      </section>
+
+      <aside class="card roster-card">
+        <div class="card-heading"><strong>Class</strong><span id="liteParticipantCount"></span></div>
+        <div id="liteRoster"></div>
+      </aside>
+
+      <section id="liteTeacherControls" class="card teacher-card" hidden>
+        <div class="card-heading"><strong>Teacher controls</strong><span id="liteMetrics"></span></div>
+        <div class="button-grid">
+          <button id="liteFreeze">Freeze movement</button>
+          <button id="liteFocus">Focus lesson board</button>
+          <button id="liteSeats">Return to seats</button>
+          <button id="liteClearSignals">Clear signals</button>
+          <button id="liteExport">Export CSV</button>
+        </div>
+        <details>
+          <summary>Create a live poll</summary>
+          <label>Question<input id="litePollQuestionInput" maxlength="180" /></label>
+          <div class="poll-input-grid">
+            <input class="lite-poll-option-input" maxlength="80" placeholder="Option A" />
+            <input class="lite-poll-option-input" maxlength="80" placeholder="Option B" />
+            <input class="lite-poll-option-input" maxlength="80" placeholder="Option C (optional)" />
+            <input class="lite-poll-option-input" maxlength="80" placeholder="Option D (optional)" />
+          </div>
+          <div class="button-row"><button id="liteLaunchPoll">Launch</button><button id="liteClosePoll">Close</button><button id="liteClearPoll">Clear</button></div>
+        </details>
+      </section>
+
+      <section id="liteStudentActions" class="card participation-card" hidden>
+        <div class="card-heading"><strong>Participate</strong><span id="liteSeatLabel"></span></div>
+        <div class="button-grid">
+          <button data-lite-signal="hand">✋ Raise hand</button>
+          <button data-lite-signal="help">🛟 Need help</button>
+          <button data-lite-reaction="understood">👍 Understand</button>
+          <button data-lite-reaction="confused">🤔 Confused</button>
+          <button data-lite-reaction="agree">✅ Agree</button>
+          <button data-lite-reaction="finished">🏁 Finished</button>
+        </div>
+      </section>
+
+      <section id="litePoll" class="card poll-card" hidden>
+        <div class="card-heading"><strong>Live question</strong><span id="litePollCount"></span></div>
+        <h2 id="litePollQuestion"></h2>
+        <div id="litePollOptions"></div>
+        <div id="litePollResults"></div>
+      </section>
+
+      <section class="card group-card">
+        <div class="card-heading">
+          <strong id="liteGroupTitle">Group workspace</strong>
+          <label id="liteGroupChooser" hidden>Inspect <select id="liteGroupSelect">
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+            <option>5</option><option>6</option><option>7</option><option>8</option>
+          </select></label>
+        </div>
+        <div class="lite-workspace">
+          <div>
+            <div class="board-tools">
+              <button data-lite-colour="#17324d" class="selected" style="--pen:#17324d"></button>
+              <button data-lite-colour="#276bb0" style="--pen:#276bb0"></button>
+              <button data-lite-colour="#c33f49" style="--pen:#c33f49"></button>
+              <button data-lite-colour="#23805f" style="--pen:#23805f"></button>
+              <button id="liteClearBoard" hidden>Clear board</button>
+            </div>
+            <canvas id="liteWhiteboard" width="900" height="520"></canvas>
+          </div>
+          <div class="group-chat">
+            <div id="liteGroupMessages"></div>
+            <form id="liteGroupForm"><input id="liteGroupInput" maxlength="180" placeholder="Group message…" /><button>Send</button></form>
+          </div>
+        </div>
+      </section>
+
+      <section class="card stations-card">
+        <div class="card-heading"><strong>Science activity stations</strong><span id="liteStationProgress">0 / 3 completed</span></div>
+        <div class="lite-stations">
+          <article data-lite-station="particles">
+            <h3>Particle Lab</h3><p>When particles move faster, which quantity increases?</p>
+            <button data-lite-answer>Particle size</button><button data-lite-answer data-correct>Average kinetic energy</button>
+            <small></small>
+          </article>
+          <article data-lite-station="circuits">
+            <h3>Circuit Bench</h3><p>Why does a lamp light in a closed circuit?</p>
+            <button data-lite-answer data-correct>A complete conducting path is formed</button><button data-lite-answer>Current is used up</button>
+            <small></small>
+          </article>
+          <article data-lite-station="graphs">
+            <h3>Graph Detective</h3><p>Why is a melting plateau flat?</p>
+            <button data-lite-answer>The heater stops</button><button data-lite-answer data-correct>Energy overcomes attractive forces</button>
+            <small></small>
+          </article>
+        </div>
+      </section>
+
+      <section class="card chat-card">
+        <div class="card-heading"><strong>Class chat</strong></div>
+        <div id="liteChatMessages"></div>
+        <form id="liteChatForm"><input id="liteChatInput" maxlength="180" placeholder="Message the class…" /><button>Send</button></form>
+      </section>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="lite.js"></script>
+</body>
+</html>

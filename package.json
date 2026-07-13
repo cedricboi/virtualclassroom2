@@ -1,0 +1,17 @@
+{
+  "name": "virtual-classroom-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A multiplayer first-person virtual classroom where a teacher controls slides on a shared board.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "socket.io": "4.8.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

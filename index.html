@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Virtual Science Classroom</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game"></div>
+
+  <section id="joinScreen" class="overlay open">
+    <div class="panel join-panel">
+      <div class="join-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><b></b></span><div class="eyebrow">MULTIPLAYER FIRST-PERSON CLASSROOM</div></div>
+      <h1>Virtual Science Classroom</h1>
+      <p>Enter the same room code as your class. Up to 40 students receive an assigned seat and table group, while the teacher manages the shared lesson.</p>
+
+      <label>
+        Display name
+        <input id="nameInput" maxlength="24" placeholder="e.g. Cedric" autocomplete="nickname" />
+      </label>
+
+      <label>
+        Classroom code
+        <input id="roomInput" maxlength="16" value="SCIENCE" autocomplete="off" />
+      </label>
+
+      <fieldset>
+        <legend>Join as</legend>
+        <label class="role-card">
+          <input type="radio" name="role" value="student" checked />
+          <span><strong>Student</strong><small>Walk, read slides and chat</small></span>
+        </label>
+        <label class="role-card">
+          <input type="radio" name="role" value="teacher" />
+          <span><strong>Teacher</strong><small>Control the board for everyone</small></span>
+        </label>
+      </fieldset>
+
+      <button id="joinButton" class="primary">Enter classroom</button>
+      <a class="lite-link" href="/lite.html">Use the low-spec 2D classroom instead</a>
+      <p id="joinStatus" class="status"></p>
+    </div>
+  </section>
+
+  <div id="hud" hidden>
+    <div class="topbar">
+      <div>
+        <strong id="roomLabel">Room</strong>
+        <span id="roleLabel"></span>
+      </div>
+      <div id="connectionLabel">Connecting…</div>
+    </div>
+
+    <div id="crosshair" aria-hidden="true"></div>
+    <div id="interactPrompt">Press <kbd>E</kbd> to read the board</div>
+    <div id="statusBanner" role="status" aria-live="polite"></div>
+
+    <aside id="classPanel" class="glass">
+      <h2>Classroom</h2>
+      <div id="participantCount">1 participant</div>
+      <div id="participantList"></div>
+    </aside>
+
+    <aside id="teacherPanel" class="glass" hidden>
+      <h2>Teacher controls</h2>
+      <div class="slide-buttons">
+        <button id="prevSlide">◀ Previous</button>
+        <span id="slideCounter">1 / 6</span>
+        <button id="nextSlide">Next ▶</button>
+      </div>
+      <div class="teacher-quick-actions">
+        <button id="openDashboard" class="accent-button">Open dashboard</button>
+        <button id="freezeMovement">Freeze movement</button>
+        <button id="focusBoard">Focus board</button>
+        <button id="returnSeats">Return to seats</button>
+      </div>
+      <p>Manage all 40 students, signals, seating and polls from the dashboard.</p>
+    </aside>
+
+    <section id="studentActions" class="glass" hidden aria-label="Participation controls">
+      <strong>Participate</strong>
+      <div class="action-row signal-row">
+        <button data-signal="hand" title="Raise or lower your hand">✋ Raise hand</button>
+        <button data-signal="help" title="Privately signal that you need help">🛟 Need help</button>
+      </div>
+      <div class="action-row reaction-row">
+        <button data-reaction="understood" title="I understand">👍</button>
+        <button data-reaction="confused" title="I am confused">🤔</button>
+        <button data-reaction="agree" title="I agree">✅</button>
+        <button data-reaction="finished" title="I have finished">🏁</button>
+      </div>
+      <div class="action-row learning-row">
+        <button id="openGroupWorkspace">Group workspace</button>
+        <button id="openScienceStations">Science stations</button>
+      </div>
+    </section>
+
+    <section id="pollPanel" class="glass" hidden aria-live="polite">
+      <div class="poll-heading">
+        <strong>Live question</strong>
+        <span id="pollResponseCount"></span>
+      </div>
+      <h2 id="pollQuestion"></h2>
+      <div id="pollOptions"></div>
+      <div id="pollResults"></div>
+      <button id="closeActivePoll" hidden>Close responses</button>
+    </section>
+
+    <section id="chatPanel" class="glass">
+      <div class="chat-header">
+        <strong>Class chat</strong>
+        <button id="toggleChat" aria-label="Minimise chat">−</button>
+      </div>
+      <div id="chatMessages"></div>
+      <form id="chatForm">
+        <input id="chatInput" maxlength="180" placeholder="Type a message…" autocomplete="off" />
+        <button>Send</button>
+      </form>
+    </section>
+
+    <div id="controlsHint" class="glass">
+      <strong>Move:</strong> WASD / arrow keys &nbsp; <strong>Look:</strong> mouse &nbsp;
+      <strong>Interact:</strong> Tab &nbsp; <strong>Read:</strong> E &nbsp; <strong>Hand:</strong> H &nbsp;
+      <strong>Help:</strong> J &nbsp; <strong>Group:</strong> G &nbsp; <strong>Stations:</strong> K &nbsp; <strong>Teacher:</strong> T
+    </div>
+
+    <div id="touchControls" aria-hidden="true">
+      <div class="touch-pad">
+        <button data-move="forward">▲</button>
+        <div><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div>
+      </div>
+      <button id="touchRead">READ</button>
+    </div>
+  </div>
+
+  <section id="slideModal" class="overlay">
+    <div class="panel slide-panel">
+      <button id="closeSlide" class="close-button" aria-label="Close slide">×</button>
+      <div id="largeSlide"></div>
+      <div class="modal-controls">
+        <button id="modalPrev" hidden>◀ Previous</button>
+        <span id="modalCounter"></span>
+        <button id="modalNext" hidden>Next ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="pauseScreen" class="overlay">
+    <div class="panel pause-panel">
+      <h2>Classroom paused</h2>
+      <p>Click below to return to first-person view.</p>
+      <button id="resumeButton" class="primary">Resume</button>
+    </div>
+  </section>
+
+  <section id="teacherDashboard" class="overlay" aria-label="Teacher dashboard">
+    <div class="panel dashboard-panel">
+      <div class="dashboard-header">
+        <div>
+          <div class="eyebrow">LIVE CLASS MANAGEMENT</div>
+          <h2>Teacher dashboard</h2>
+        </div>
+        <button id="closeDashboard" class="close-button" aria-label="Close dashboard">×</button>
+      </div>
+
+      <div id="dashboardMetrics" class="metric-grid"></div>
+
+      <div class="dashboard-actions">
+        <button id="dashboardFreeze">Freeze movement</button>
+        <button id="dashboardFocus">Focus board</button>
+        <button id="dashboardSeats">Return to seats</button>
+        <button id="clearSignals">Clear signals</button>
+        <button id="exportParticipation">Export CSV</button>
+        <label class="group-inspector">Inspect group
+          <select id="teacherGroupSelect">
+            <option value="1">Group 1</option><option value="2">Group 2</option>
+            <option value="3">Group 3</option><option value="4">Group 4</option>
+            <option value="5">Group 5</option><option value="6">Group 6</option>
+            <option value="7">Group 7</option><option value="8">Group 8</option>
+          </select>
+        </label>
+        <button id="inspectGroup">Open group workspace</button>
+      </div>
+
+      <div class="dashboard-columns">
+        <section class="dashboard-card roster-card">
+          <div class="card-heading">
+            <h3>Student roster</h3>
+            <input id="studentSearch" type="search" placeholder="Search students" />
+          </div>
+          <div class="roster-table-wrap">
+            <table class="roster-table">
+              <thead><tr><th>Student</th><th>Seat</th><th>Group</th><th>Status</th><th>Poll</th><th>Stations</th><th>Score</th><th></th></tr></thead>
+              <tbody id="dashboardRoster"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="dashboard-card poll-builder">
+          <h3>Create a live poll</h3>
+          <label>Question<input id="pollQuestionInput" maxlength="180" placeholder="Ask the whole class…" /></label>
+          <label>Option A<input class="poll-option-input" maxlength="80" placeholder="First answer" /></label>
+          <label>Option B<input class="poll-option-input" maxlength="80" placeholder="Second answer" /></label>
+          <label>Option C (optional)<input class="poll-option-input" maxlength="80" placeholder="Third answer" /></label>
+          <label>Option D (optional)<input class="poll-option-input" maxlength="80" placeholder="Fourth answer" /></label>
+          <button id="launchPoll" class="primary">Launch poll</button>
+          <button id="dashboardClosePoll" class="subtle-button">Close responses</button>
+          <button id="clearActivePoll" class="subtle-button">Clear current poll</button>
+          <div id="dashboardPollResults"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section id="groupWorkspace" class="overlay" aria-label="Group workspace">
+    <div class="panel workspace-panel">
+      <div class="dashboard-header">
+        <div>
+          <div class="eyebrow">COLLABORATIVE BREAKOUT SPACE</div>
+          <h2 id="workspaceTitle">Group workspace</h2>
+        </div>
+        <button id="closeGroupWorkspace" class="close-button" aria-label="Close group workspace">×</button>
+      </div>
+      <div class="workspace-layout">
+        <section class="whiteboard-card">
+          <div class="workspace-toolbar">
+            <strong>Shared whiteboard</strong>
+            <div class="colour-tools" aria-label="Pen colours">
+              <button data-pen-colour="#17324d" class="selected" style="--pen:#17324d" aria-label="Navy pen"></button>
+              <button data-pen-colour="#276bb0" style="--pen:#276bb0" aria-label="Blue pen"></button>
+              <button data-pen-colour="#c33f49" style="--pen:#c33f49" aria-label="Red pen"></button>
+              <button data-pen-colour="#23805f" style="--pen:#23805f" aria-label="Green pen"></button>
+            </div>
+            <button id="clearWhiteboard" class="subtle-button" hidden>Clear board</button>
+          </div>
+          <canvas id="groupWhiteboard" width="1200" height="700"></canvas>
+          <p class="workspace-note">Drawings are shared instantly with your five-person table group and teacher.</p>
+        </section>
+        <section class="group-chat-card">
+          <h3>Group discussion</h3>
+          <div id="groupMessages"></div>
+          <form id="groupChatForm">
+            <input id="groupChatInput" maxlength="180" placeholder="Share an explanation or idea…" />
+            <button>Send</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section id="scienceStations" class="overlay" aria-label="Science activity stations">
+    <div class="panel stations-panel">
+      <div class="dashboard-header">
+        <div>
+          <div class="eyebrow">INTERACTIVE SCIENCE LAB</div>
+          <h2>Science activity stations</h2>
+        </div>
+        <button id="closeScienceStations" class="close-button" aria-label="Close science stations">×</button>
+      </div>
+      <div id="stationProgress" class="station-progress"></div>
+      <nav class="station-tabs" aria-label="Choose a station">
+        <button data-station-tab="particles" class="active">1. Particle Lab</button>
+        <button data-station-tab="circuits">2. Circuit Bench</button>
+        <button data-station-tab="graphs">3. Graph Detective</button>
+      </nav>
+
+      <section class="station-content active" data-station-content="particles">
+        <div class="station-copy">
+          <h3>Particle Lab</h3>
+          <p>Change the state and temperature. Observe how particle arrangement and motion respond.</p>
+          <div class="state-buttons">
+            <button data-particle-state="solid" class="active">Solid</button>
+            <button data-particle-state="liquid">Liquid</button>
+            <button data-particle-state="gas">Gas</button>
+          </div>
+          <label>Temperature <strong id="temperatureValue">25 °C</strong>
+            <input id="temperatureSlider" type="range" min="0" max="100" value="25" />
+          </label>
+          <p class="station-question">Which quantity increases when the particles move faster?</p>
+          <div class="station-answers" data-answer-set="particles">
+            <button data-correct="true">Average kinetic energy</button>
+            <button>Particle size</button>
+            <button>Number of particles</button>
+          </div>
+          <p class="station-feedback" id="particleFeedback"></p>
+        </div>
+        <canvas id="particleCanvas" width="700" height="480"></canvas>
+      </section>
+
+      <section class="station-content" data-station-content="circuits">
+        <div class="station-copy">
+          <h3>Circuit Bench</h3>
+          <p>Operate the switch and follow the complete conducting path.</p>
+          <button id="circuitSwitch" class="circuit-switch">Switch: OPEN</button>
+          <p class="station-question">Why does the lamp light when the switch is closed?</p>
+          <div class="station-answers" data-answer-set="circuits">
+            <button>Current is used up by the switch</button>
+            <button data-correct="true">A complete conducting path is formed</button>
+            <button>The battery creates new electrons</button>
+          </div>
+          <p class="station-feedback" id="circuitFeedback"></p>
+        </div>
+        <div id="circuitDiagram" class="circuit-diagram" aria-label="Interactive battery, switch and lamp circuit">
+          <div class="wire top"></div><div class="wire right"></div><div class="wire bottom"></div><div class="wire left"></div>
+          <div class="battery">+ &nbsp; | | &nbsp; −</div><div class="lamp">💡</div><div class="switch-arm"></div>
+        </div>
+      </section>
+
+      <section class="station-content" data-station-content="graphs">
+        <div class="station-copy">
+          <h3>Graph Detective</h3>
+          <p>Study the heating curve. Focus on what happens during the flat section.</p>
+          <p class="station-question">Why does temperature remain constant during melting?</p>
+          <div class="station-answers" data-answer-set="graphs">
+            <button>The heater stops transferring energy</button>
+            <button>The particles stop moving</button>
+            <button data-correct="true">Energy is used to overcome attractive forces</button>
+          </div>
+          <p class="station-feedback" id="graphFeedback"></p>
+        </div>
+        <div class="heating-graph" role="img" aria-label="Heating curve with rising, flat and rising sections">
+          <div class="graph-y">Temperature</div><div class="graph-x">Time</div>
+          <svg viewBox="0 0 600 360" aria-hidden="true">
+            <line x1="70" y1="300" x2="570" y2="300"/><line x1="70" y1="300" x2="70" y2="35"/>
+            <polyline points="80,280 245,155 410,155 550,65"/>
+            <text x="275" y="137">Melting</text>
+          </svg>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.179.1/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
